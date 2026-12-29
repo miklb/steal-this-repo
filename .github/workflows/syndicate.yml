@@ -1,0 +1,45 @@
+name: Syndicate
+
+# Sends new posts to Bluesky and the Fediverse through Bridgy once they are live.
+# To turn it on, add a repository variable named SITE_URL (see the README).
+
+on:
+  push:
+    branches: [main]
+    paths: ["content/**/*.md"]
+
+permissions:
+  contents: write
+
+jobs:
+  syndicate:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # to compare with the previous push, however many commits ago
+
+      - name: Send new posts to Bridgy
+        run: node scripts/syndicate.js
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          COMMIT_SHA: ${{ github.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+
+      # Runs even if a post failed, so the ones that worked are still recorded.
+      # [skip ci] stops Netlify from building again just for this.
+      - name: Save the syndicated addresses
+        if: ${{ !cancelled() }}
+        run: |
+          git add content
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: save syndication URLs [skip ci]"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push; then exit 0; fi
+            sleep 5
+          done
+          exit 1

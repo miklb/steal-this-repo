@@ -38,12 +38,6 @@ from = "/media"
 to = "/.netlify/functions/media"
 status = 200
 
-# Post-deploy webhook endpoint
-[[redirects]]
-from = "/post-deploy"
-to = "/.netlify/functions/post-deploy"
-status = 200
-
 # Bridgy Fed redirects for ActivityPub discovery
 [[redirects]]
 from = "/.well-known/host-meta*"
@@ -58,3 +52,6 @@ status = 302
 # Plugin for sending webmentions from content links
 [[plugins]]
 package = "netlify-plugin-webmentions"
+
+  [plugins.inputs]
+  feedPath = "feed/feed.xml"

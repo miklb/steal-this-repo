@@ -11,3 +11,49 @@ img {
   height: auto;
   margin-bottom: var(--spacing-s);
 }
+
+/* Webmentions */
+.webmentions {
+  margin-block-start: var(--space-l);
+}
+
+.webmentions img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin: 0;
+}
+
+/* Undo the site author's card styles (h-card.css) for other people's cards */
+.webmentions .h-card {
+  display: inline;
+  margin: 0;
+  padding: 0;
+}
+
+.webmentions__facepile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em;
+}
+
+.webmention {
+  margin-block-end: var(--space-s);
+}
+
+.webmention__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.webmention__meta time {
+  color: var(--text-secondary);
+  font-size: var(--font-size--1);
+}
+
+.webmention__content {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

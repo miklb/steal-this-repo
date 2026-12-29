@@ -10,10 +10,14 @@
                 <main class="content">
                     <article class="h-entry single-post">
 
-                        <h1 class="p-name">{{ title }}</h1>
+                        {% if title %}
+                            <h1 class="p-name">{{ title }}</h1>
+                        {% endif %}
 
                         <div class="meta">
                             <time class="dt-published postlist-date" datetime="{{ page.date | htmlDateString }}">{{ page.date | readableDate("LLLL yyyy") }}</time>
+                            <a class="u-url" href="{{ site.url }}{{ page.url }}" hidden></a>
+                            <a class="p-author h-card" href="{{ site.url }}" hidden>{{ site.author.name }}</a>
                         </div>
 
                         <div class="content-wrap e-content">
@@ -23,9 +27,26 @@
                             {% endif %}
                             {{ content | safe }}
                         </div>
+
+                        {# Bridgy only syndicates a post that links to the service it should go to #}
+                        {% for target in syndicateTo %}
+                            <a class="{{ 'u-bridgy-fed' if 'fed.brid.gy' in target else 'u-bridgy' }}" href="{{ target }}" hidden></a>
+                        {% endfor %}
+                        {# An article is copied as its title and a link back. A note only needs the link if it's too long to fit. #}
+                        <data class="p-bridgy-omit-link" value="{{ 'false' if title else 'maybe' }}"></data>
+
+                        {% if syndicatedAt.length %}
+                            <p class="syndication-links">Also on
+                                {% for url in syndicatedAt %}
+                                    <a class="u-syndication" rel="syndication" href="{{ url }}">
+                                        {%- if "bsky.app" in url %}Bluesky{% elif "mastodon" in url %}Mastodon{% else %}{{ url }}{% endif -%}
+                                    </a>{% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            </p>
+                        {% endif %}
                     </article>
+                    {% include "webmentions.njk" %}
                 </main>
-                {% include "webmentions.njk" %}
                 {% include "footer.njk" %}
             </div>
         </div>

@@ -1,12 +1,14 @@
 import { DateTime } from "luxon";
+import { groupMentions, pathKey } from "../public/assets/js/webmention-model.js";
 
 export default function(eleventyConfig) {
 	eleventyConfig.addFilter("readableDate", (dateObj, format = "dd LLLL yyyy", zone = "utc") => {
         return DateTime.fromJSDate(dateObj, { zone }).toFormat(format);
     });
 
+    // Includes the time: Bridgy uses dt-published as the Bluesky post's own date
     eleventyConfig.addFilter("htmlDateString", (dateObj) => {
-        return DateTime.fromJSDate(dateObj, { zone: "utc" }).toFormat('yyyy-LL-dd');
+        return DateTime.fromJSDate(dateObj, { zone: "utc" }).toISO({ suppressMilliseconds: true });
     });
 
 	// Get the first `n` elements of a collection.
@@ -33,6 +35,11 @@ export default function(eleventyConfig) {
 
 	eleventyConfig.addFilter("filterTagList", function filterTagList(tags) {
 		return (tags || []).filter(tag => ["all", "posts"].indexOf(tag) === -1);
+	});
+
+	// All webmentions for one page, grouped into likes, reposts, replies and mentions
+	eleventyConfig.addFilter("webmentionsFor", (entries, url) => {
+		return groupMentions((entries || []).filter(entry => pathKey(entry["wm-target"]) === pathKey(url)));
 	});
 
 };
