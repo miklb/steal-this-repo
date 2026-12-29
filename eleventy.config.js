@@ -78,7 +78,10 @@ export default async function(eleventyConfig) {
             // e.g. <img loading decoding> assigned on the HTML tag will override these values.
             loading: "lazy",
             decoding: "async",
-        }
+        },
+
+        // A webmention avatar that has since been deleted must not fail the build
+        failOnError: false,
     });
 
 	eleventyConfig.addPlugin(pluginFilters);

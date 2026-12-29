@@ -1,26 +1,40 @@
 import EleventyFetch from "@11ty/eleventy-fetch";
-import dotenv from 'dotenv';
+import site from "./site.js";
 
-dotenv.config();
-
-const API_KEY = process.env.WEBMENTION_IO_TOKEN;
-const DOMAIN = process.env.ME?.replace('https://', '').replace('/', '') || 'example.com';
+// Bridgy sends some Bluesky mentions without an author. The account's DID is
+// still in the URL, so the name and avatar can be looked up from the public API.
+async function addBlueskyAuthor(entry) {
+    if (entry.author?.name) return entry;
+    const did = `${entry.url} ${entry["wm-source"]}`.match(/did:plc:[a-z0-9]+/)?.[0];
+    if (!did) return entry;
+    try {
+        const profile = await EleventyFetch(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${did}`, {
+            duration: "1d",
+            type: "json",
+        });
+        return { ...entry, author: { name: profile.displayName || profile.handle, photo: profile.avatar } };
+    } catch {
+        return entry; // deleted or suspended account
+    }
+}
 
 export default async function() {
-    if (!API_KEY) {
-        console.log('No WEBMENTION_IO_TOKEN configured, skipping webmentions fetch');
+    const token = process.env.WEBMENTION_IO_TOKEN;
+    if (!token) {
+        console.log("No WEBMENTION_IO_TOKEN configured, skipping webmentions fetch");
         return { children: [] };
     }
 
-    const url = `https://webmention.io/api/mentions.jf2?token=${API_KEY}&domain=${DOMAIN}&per-page=100`;
-
+    const query = new URLSearchParams({ token, domain: site.domain, "per-page": 1000, "sort-dir": "up" });
     try {
-        return await EleventyFetch(url, {
-            duration: "1h", // save for 1 hour
-            type: "json" // we'll parse JSON for you
+        const { children } = await EleventyFetch(`https://webmention.io/api/mentions.jf2?${query}`, {
+            duration: "1h",
+            type: "json",
         });
+        return { children: await Promise.all(children.map(addBlueskyAuthor)) };
     } catch (error) {
-        console.error('Failed to fetch webmentions:', error);
+        // The request URL contains the token and ends up in error messages.
+        console.error("Failed to fetch webmentions:", error.message.replaceAll(token, "[token]"));
         return { children: [] };
     }
 };

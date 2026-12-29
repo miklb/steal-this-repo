@@ -24,8 +24,8 @@
                             {{ content | safe }}
                         </div>
                     </article>
+                    {% include "webmentions.njk" %}
                 </main>
-                {% include "webmentions.njk" %}
                 {% include "footer.njk" %}
             </div>
         </div>

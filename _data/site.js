@@ -1,8 +1,13 @@
+import "dotenv/config";
+
 export default {
   title: "Steal This Repo",
   tagline: "An IndieWeb-ready Eleventy starter with micropub support",
   url: process.env.URL || "http://localhost:8080",
-  domain: process.env.DOMAIN || "localhost:8080",
+  // Bare hostname, as webmention.io expects. Falls back to ME, the only one the README requires.
+  domain: (process.env.DOMAIN || process.env.ME || process.env.URL || "localhost:8080")
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, ""),
   
   author: {
     name: process.env.AUTHOR_NAME || "Your Name",
