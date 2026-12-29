@@ -6,8 +6,9 @@ export default function(eleventyConfig) {
         return DateTime.fromJSDate(dateObj, { zone }).toFormat(format);
     });
 
+    // Includes the time: Bridgy uses dt-published as the Bluesky post's own date
     eleventyConfig.addFilter("htmlDateString", (dateObj) => {
-        return DateTime.fromJSDate(dateObj, { zone: "utc" }).toFormat('yyyy-LL-dd');
+        return DateTime.fromJSDate(dateObj, { zone: "utc" }).toISO({ suppressMilliseconds: true });
     });
 
 	// Get the first `n` elements of a collection.

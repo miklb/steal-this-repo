@@ -159,16 +159,15 @@ Set these in your Netlify dashboard under **Site settings → Environment variab
 | `TOKEN_ENDPOINT`      | For Micropub    | `https://tokens.indieauth.com/token`           |
 | `WEBMENTION_IO_TOKEN` | For Webmentions | Token from webmention.io                       |
 
-#### Post-Deploy Webhook
+#### Syndication
 
-To enable automatic syndication URL capture:
+A GitHub Actions workflow sends new posts to Bluesky and the Fediverse once Netlify has deployed them. It's off until you tell it your site's address:
 
-1. Go to **Netlify Dashboard → Site settings → Build & deploy → Deploy notifications**
-2. Click **Add notification → Outgoing webhook**
-3. **Event to listen for:** Deploy succeeded
-4. **URL to notify:** `https://your-site.netlify.app/post-deploy`
+1. In your GitHub repository, go to **Settings → Secrets and variables → Actions → Variables**
+2. Click **New repository variable**
+3. Name it `SITE_URL` and set it to your site's full address (e.g., `https://yourdomain.com`)
 
-This webhook triggers the post-deploy function that sends webmentions to Bridgy and commits syndication URLs back to your posts.
+You also need to [connect Bridgy](#2-connect-to-bridgy). If a post can't be syndicated, the workflow run fails and says why.
 
 ## Content Management
 
@@ -195,6 +194,16 @@ tags:
 
 Your content here. Supports **markdown** formatting.
 ```
+
+To syndicate a post, add where it should go. Micropub clients do this for you:
+
+```yaml
+mp-syndicate-to:
+  - https://brid.gy/publish/bluesky
+  - https://fed.brid.gy/
+```
+
+Once the post is on Bluesky, the workflow adds its address to the post as `syndication`. Your next deploy shows it as an "Also on" link.
 
 ## Project Structure
 
@@ -257,7 +266,7 @@ npm run watch:css
 - **Hosting:** [Netlify](https://www.netlify.com/)
 - **Micropub:** [@benjifs/micropub](https://github.com/benjifs/serverless-micropub)
 - **Webmentions:** [netlify-plugin-webmentions](https://github.com/miklb/netlify-plugin-webmentions) (forked for better error handling)
-- **Post-Deploy Syndication:** [netlify-post-deploy-syndication](https://github.com/miklb/netlify-post-deploy-syndication)
+- **Syndication:** GitHub Actions and [Bridgy](https://brid.gy)
 - **Icons:** [@11ty/font-awesome](https://github.com/11ty/eleventy-font-awesome)
 
 ## License
