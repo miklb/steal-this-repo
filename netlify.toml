@@ -52,3 +52,6 @@ status = 302
 # Plugin for sending webmentions from content links
 [[plugins]]
 package = "netlify-plugin-webmentions"
+
+  [plugins.inputs]
+  feedPath = "feed/feed.xml"

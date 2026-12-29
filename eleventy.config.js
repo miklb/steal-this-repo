@@ -10,6 +10,7 @@ import markdownItFootnote from "markdown-it-footnote";
 import metagen from 'eleventy-plugin-metagen';
 
 import pluginFilters from "./_config/filters.js";
+import site from "./_data/site.js";
 
 // Add markdown-it configuration with footnotes
 const markdownItOptions = {
@@ -31,8 +32,7 @@ export default async function(eleventyConfig) {
     // For example, `./public/css/` ends up in `_site/css/`
     eleventyConfig .addPassthroughCopy({
             "./public/": "/"
-        })
-        .addPassthroughCopy("./content/feed/pretty-atom-feed.xsl");
+        });
 
     // Official plugins
     eleventyConfig.addPlugin(pluginSyntaxHighlight, {
@@ -44,21 +44,27 @@ export default async function(eleventyConfig) {
     eleventyConfig.addPlugin(HtmlBasePlugin);
     eleventyConfig.addPlugin(InputPathToUrlTransformPlugin);
     
+    // Posts live in folders (content/notes/), pages like Home and Archives don't.
+    // netlify-plugin-webmentions checks the newest entry for links, so it has to be a post.
+    eleventyConfig.addCollection("feedPosts", (collectionApi) =>
+        collectionApi.getFilteredByGlob("./content/*/**/*.md")
+            .filter((item) => !item.data.eleventyNavigation)
+    );
+
     eleventyConfig.addPlugin(feedPlugin, {
         type: "atom", // or "rss", "json"
-        outputPath: "/feed/feed.xml",
-        stylesheet: "pretty-atom-feed.xsl",
+        outputPath: "/feed/feed.xml", // also set in netlify.toml
         collection: {
-            name: "all",
+            name: "feedPosts",
             limit: 0,
         },
         metadata: {
             language: "en",
-            title: "Blog Title",
-            subtitle: "Full content feed for .",
-            base: "https://example.com",
+            title: site.title,
+            subtitle: site.tagline,
+            base: site.url,
             author: {
-                name: "Steal This Repo",
+                name: site.author.name,
             }
         }
     });
